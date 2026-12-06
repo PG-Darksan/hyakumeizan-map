@@ -499,7 +499,7 @@
     if (filteredList.length === 0) {
       listEl.innerHTML = `
         <div class="empty-state">
-          <p>条件に一致する日本百名山が見つかりませんでした。</p>
+          <p>条件に合う山が無い</p>
           <button type="button" class="btn btn-secondary btn-sm" id="empty-reset-btn">絞り込みをリセット</button>
         </div>
       `;
@@ -725,7 +725,7 @@
         const shareUrl = `${window.location.origin}${window.location.pathname}#m=${m.id}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareUrl).then(() => {
-            showToast(`${m.name} のリンクをコピーしました`);
+            showToast(`${m.name} のリンクをコピーした`);
           });
         } else {
           showToast(shareUrl);
@@ -801,11 +801,11 @@
     const m = MOUNTAINS.find((item) => item.id === id);
     if (state.climbedLog[key]) {
       delete state.climbedLog[key];
-      showToast(`${m ? m.name : ""} の登頂記録を解除しました`);
+      showToast(`${m ? m.name : ""} の登頂記録を解除した`);
     } else {
       const today = new Date().toISOString().slice(0, 10);
       state.climbedLog[key] = { date: today, note: "" };
-      showToast(`★ ${m ? m.name : ""} を登頂済みに記録しました！`);
+      showToast(`★ ${m ? m.name : ""} を登頂済みに記録した`);
     }
     saveClimbedLog();
     updateAll();
@@ -987,10 +987,10 @@
       const ratio = state.quizScore / QUIZ_ITEMS.length;
       const verdict =
         ratio === 1
-          ? "全問正解！見事な百名山マスターです。"
+          ? "全問正解。百名山マスター"
           : ratio >= 0.7
-            ? "素晴らしい山岳知識です！次の山行も楽しみですね。"
-            : "地図を巡りながら百名山の豆知識をさらに深めてみましょう。";
+            ? "高得点。山の知識は十分"
+            : "地図で各山の解説を読むと復習できる";
 
       card.innerHTML = `
         <div class="quiz-top">
@@ -1148,7 +1148,7 @@
 
     const btn = document.getElementById("locate-me-btn");
     if (btn) btn.classList.add("is-active");
-    showToast("現在地を取得しています…");
+    showToast("現在地を取得中…");
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -1187,11 +1187,11 @@
         }
 
         updateAll();
-        showToast("現在地から近い順に並べ替えました");
+        showToast("現在地から近い順に表示");
       },
       () => {
         if (btn) btn.classList.remove("is-active");
-        showToast("位置情報の取得が許可されませんでした（主要都市から選択できます）");
+        showToast("位置情報の取得が許可されなかった（主要都市から選べる）");
       },
       { enableHighAccuracy: false, timeout: 8000 }
     );
@@ -1382,7 +1382,7 @@
           const bounds = L.latLngBounds(filtered.map((m) => [m.lat, m.lng]));
           map.flyToBounds(bounds, { padding: [40, 40], duration: 0.7 });
         }
-        showToast(`${filtered.length}座のプリセットを表示しました`);
+        showToast(`${filtered.length}座を表示`);
       });
     });
 
@@ -1405,7 +1405,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast("登頂記録をJSONファイルに保存しました");
+        showToast("登頂記録をJSONファイルに保存した");
       });
     }
 
@@ -1434,9 +1434,9 @@
             state.climbedLog = next;
             saveClimbedLog();
             updateAll();
-            showToast(`${Object.keys(next).length}座の登頂記録を復元しました`);
+            showToast(`${Object.keys(next).length}座の登頂記録を復元した`);
           } catch (_) {
-            showToast("JSONファイルの読み込みに失敗しました");
+            showToast("JSONファイルを読み込めなかった");
           }
           importInput.value = "";
         };
@@ -1448,7 +1448,7 @@
     if (clearLogBtn) {
       clearLogBtn.addEventListener("click", () => {
         if (getClimbedCount() === 0) {
-          showToast("登頂記録はまだありません");
+          showToast("登頂記録はまだ無い");
           return;
         }
         if (window.confirm("すべての登頂スタンプと山行メモをリセットしますか？")) {
@@ -1459,7 +1459,7 @@
             const m = MOUNTAINS.find((item) => item.id === state.selectedId);
             if (m) renderDetailSheet(m);
           }
-          showToast("登頂記録をリセットしました");
+          showToast("登頂記録をリセットした");
         }
       });
     }

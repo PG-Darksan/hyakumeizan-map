@@ -2,7 +2,7 @@
 
 深田久弥『日本百名山』（1964年）選定の全100座を、**国土地理院の地図（淡色地図・標準地形図・色別標高図・航空写真）** 上で探索できる無料インタラクティブWebサイトです。
 
-- **公開URL（GitHub Pages）**: https://pg-darksan.github.io/hyakumeizan-map/
+- **公開URL（GitHub Pages）**: https://hyakumeizan-map.hisator-notebook.com/
 - **スポンサーリンク（PR）**: [HisatorNotebook](https://hisator-notebook.com/)
 
 ## 主な機能

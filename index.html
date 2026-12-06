@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>日本百名山マップ — 全100座を国土地理院の地形図・航空写真で巡るインタラクティブ山岳地図 | Hyakumeizan Atlas</title>
+  <title>日本百名山マップ — 全100座を地形図と航空写真で探す</title>
   <meta
     name="description"
-    content="深田久弥『日本百名山』全100座を、国土地理院の地形図・淡色地図・色別標高図・航空写真上で探索できる無料インタラクティブ地図。地域・標高・都道府県・難易度フィルタ、現在地からの距離順検索、登頂スタンプ帳、100座標高チャート、百名山クイズを搭載。"
+    content="深田久弥『日本百名山』の全100座を国土地理院の地形図・色別標高図・航空写真の上に表示。地域・標高・難易度で絞り込み、現在地から近い順に探せる。登頂スタンプ帳、標高チャート、クイズ付き"
   />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="日本百名山マップ — 全100座を地理院地形図で巡るインタラクティブ山岳アトラス" />
+  <meta property="og:site_name" content="日本百名山マップ" />
+  <meta property="og:title" content="日本百名山マップ — 全100座を地形図と航空写真で探す" />
   <meta
     property="og:description"
-    content="北海道・利尻岳から屋久島・宮之浦岳まで、日本百名山全100座を正確な国土地理院座標で地図上にプロット。登頂記録スタンプ帳・標高チャート・現在地距離検索・百名山クイズ付き。"
+    content="深田久弥『日本百名山』の全100座を国土地理院の地形図・色別標高図・航空写真の上に表示。地域・標高・難易度で絞り込み、現在地から近い順に探せる。登頂スタンプ帳、標高チャート、クイズ付き"
   />
   <meta property="og:url" content="https://hyakumeizan-map.hisator-notebook.com/" />
   <meta property="og:image" content="https://hyakumeizan-map.hisator-notebook.com/assets/og-hyakumeizan.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="670" />
   <meta property="og:locale" content="ja_JP" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -50,17 +53,28 @@
   <link rel="stylesheet" href="./css/styles.css" />
 
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "日本百名山マップ",
-    "alternateName": "Hyakumeizan Atlas",
-    "url": "https://hyakumeizan-map.hisator-notebook.com/",
-    "applicationCategory": "TravelApplication",
-    "operatingSystem": "All",
-    "inLanguage": "ja",
-    "description": "深田久弥選定の日本百名山全100座を国土地理院地図・地形図・航空写真上で探索し、登頂スタンプ帳や標高比較、現在地からの距離検索が楽しめる無料インタラクティブWebアプリ。"
-  }
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "日本百名山マップ",
+      "alternateName": "Hyakumeizan Atlas",
+      "url": "https://hyakumeizan-map.hisator-notebook.com/",
+      "inLanguage": "ja",
+      "description": "深田久弥『日本百名山』の全100座を国土地理院の地図に表示し、地域・標高・難易度・現在地からの距離で探せる地図"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "日本百名山マップ",
+      "url": "https://hyakumeizan-map.hisator-notebook.com/",
+      "applicationCategory": "TravelApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "inLanguage": "ja",
+      "description": "日本百名山の全100座を地図で探し、登頂記録をブラウザに保存できる"
+    }
+  ]
   </script>
 </head>
 <body id="top">

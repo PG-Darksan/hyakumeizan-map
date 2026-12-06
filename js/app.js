@@ -1142,7 +1142,7 @@
   // =========================================================================
   function locateUser() {
     if (!navigator.geolocation) {
-      showToast("このブラウザでは位置情報（GPS）を利用できません");
+      showToast("このブラウザでは位置情報（GPS）を使えない");
       return;
     }
 

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本百名山マップ — 全100座を国土地理院の地形図・航空写真で巡るインタラクティブ山岳地図 | Hyakumeizan Atlas</title>
+  <meta
+    name="description"
+    content="深田久弥『日本百名山』全100座を、国土地理院の地形図・淡色地図・色別標高図・航空写真上で探索できる無料インタラクティブ地図。地域・標高・都道府県・難易度フィルタ、現在地からの距離順検索、登頂スタンプ帳、100座標高チャート、百名山クイズを搭載。"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="日本百名山マップ — 全100座を地理院地形図で巡るインタラクティブ山岳アトラス" />
+  <meta
+    property="og:description"
+    content="北海道・利尻岳から屋久島・宮之浦岳まで、日本百名山全100座を正確な国土地理院座標で地図上にプロット。登頂記録スタンプ帳・標高チャート・現在地距離検索・百名山クイズ付き。"
+  />
+  <meta property="og:url" content="https://pg-darksan.github.io/hyakumeizan-map/" />
+  <meta property="og:image" content="https://pg-darksan.github.io/hyakumeizan-map/assets/og-hyakumeizan.jpg" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="canonical" href="https://pg-darksan.github.io/hyakumeizan-map/" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet & MarkerCluster -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    crossorigin=""
+  />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "日本百名山マップ",
+    "alternateName": "Hyakumeizan Atlas",
+    "url": "https://pg-darksan.github.io/hyakumeizan-map/",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ja",
+    "description": "深田久弥選定の日本百名山全100座を国土地理院地図・地形図・航空写真上で探索し、登頂スタンプ帳や標高比較、現在地からの距離検索が楽しめる無料インタラクティブWebアプリ。"
+  }
+  </script>
+</head>
+<body id="top">
+  <!-- ======================================================================
+       STICKY TOP HEADER
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="日本百名山マップ トップへ戻る">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+        <span class="brand-titles">
+          <span class="brand-title">日本百名山マップ</span>
+          <span class="brand-sub">Hyakumeizan Atlas</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="メインナビゲーション">
+        <a href="#map-section">地図探索</a>
+        <a href="#elevation-section">標高チャート</a>
+        <a href="#stampbook-section">登頂スタンプ帳</a>
+        <a href="#guide-section">名山ガイド</a>
+        <a href="#quiz-section">百名山クイズ</a>
+      </nav>
+
+      <div class="header-utilities">
+        <a
+          href="#stampbook-section"
+          class="header-pill is-climb"
+          id="header-climbed-pill"
+          title="登頂スタンプ帳へ移動"
+          aria-label="登頂済みの百名山数"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <span class="pill-label">登頂</span>
+          <span class="pill-num" id="header-climbed-count">0/100</span>
+        </a>
+
+        <a
+          href="#visitor-counter-panel"
+          class="header-pill"
+          title="累計来客数（リアルタイム集計）"
+          aria-label="累計来客数"
+        >
+          <span class="vc-dot" id="header-vc-dot" aria-hidden="true"></span>
+          <span class="pill-label">来客</span>
+          <span class="pill-num" id="header-visitor-count">-----</span>
+        </a>
+
+        <button
+          type="button"
+          class="btn-icon"
+          id="locate-me-btn"
+          title="現在地（GPS）から近い百名山を探す"
+          aria-label="現在地から近い百名山を探す"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            <circle cx="12" cy="12" r="8" stroke-opacity="0.45"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="btn-icon"
+          id="theme-toggle-btn"
+          title="ライト／ダークテーマ切替"
+          aria-label="ライト／ダークテーマ切替"
+        >
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="btn-icon mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="メニューを開く"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="#map-section">地図探索</a>
+        <a href="#elevation-section">標高チャート</a>
+        <a href="#stampbook-section">登頂スタンプ帳</a>
+        <a href="#guide-section">名山ガイド</a>
+        <a href="#quiz-section">百名山クイズ</a>
+        <a href="#visitor-counter-panel">来客数カウンター</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         PRIMARY WORKSPACE: SIDEBAR + FULL INTERACTIVE HYAKUMEIZAN MAP
+         ====================================================================== -->
+    <section class="map-workspace" id="map-section" aria-label="日本百名山インタラクティブ地図">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" aria-label="日本百名山 検索・絞り込み一覧">
+        <div class="sidebar-top">
+          <div class="sidebar-heading-row">
+            <h1 class="sidebar-h1">日本百名山マップ</h1>
+            <span class="sidebar-badge">全100座・地理院座標</span>
+          </div>
+          <p class="sidebar-lead">
+            利尻岳から宮之浦岳まで、深田久弥選定の百名山を地形図と標高・距離・登頂記録で探索。
+          </p>
+
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="山名・よみ・別名・都道府県・山系で検索…"
+              autocomplete="off"
+              aria-label="日本百名山を検索"
+            />
+            <button type="button" class="search-clear-btn" id="search-clear-btn" hidden aria-label="検索をクリア">×</button>
+          </div>
+
+          <div class="quick-chips" id="quick-chips" role="group" aria-label="クイック絞り込み">
+            <button type="button" class="chip is-active" data-tag="all">すべて</button>
+            <button type="button" class="chip" data-tag="3000m峰">3,000m峰</button>
+            <button type="button" class="chip" data-tag="初心者向け">初心者向け</button>
+            <button type="button" class="chip" data-tag="都道府県最高峰">都道府県最高峰</button>
+            <button type="button" class="chip" data-tag="火山">火山</button>
+            <button type="button" class="chip" data-tag="climbed">登頂済み</button>
+          </div>
+
+          <div class="filter-grid">
+            <select id="pref-select" class="filter-select" aria-label="都道府県で絞り込み">
+              <option value="all">すべての都道府県 (31)</option>
+            </select>
+            <select id="elev-select" class="filter-select" aria-label="標高帯で絞り込み">
+              <option value="all">すべての標高帯</option>
+              <option value="3000">3,000m以上 (13座)</option>
+              <option value="2500">2,500m〜2,999m</option>
+              <option value="2000">2,000m〜2,499m</option>
+              <option value="1500">1,500m〜1,999m</option>
+              <option value="low">1,500m未満</option>
+            </select>
+            <select id="sort-select" class="filter-select" aria-label="並び替え">
+              <option value="book">著書順 (#1→100)</option>
+              <option value="elev-desc">標高が高い順</option>
+              <option value="elev-asc">標高が低い順</option>
+              <option value="dist">基準点から近い順</option>
+              <option value="north">北から南へ（緯度順）</option>
+              <option value="kana">五十音順</option>
+            </select>
+            <select id="base-city-select" class="filter-select" aria-label="距離計算の基準地点">
+              <option value="tokyo">基準：東京駅</option>
+              <option value="osaka">基準：大阪駅</option>
+              <option value="nagoya">基準：名古屋駅</option>
+              <option value="sapporo">基準：札幌駅</option>
+              <option value="sendai">基準：仙台駅</option>
+              <option value="fukuoka">基準：博多駅</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="list-meta-row">
+          <span>
+            表示 <strong id="visible-count">100</strong> / 100座（登頂 <span id="sidebar-climbed-count">0</span>）
+          </span>
+          <button type="button" class="reset-filters-link" id="reset-filters-btn" hidden>条件をリセット</button>
+        </div>
+
+        <div class="mountain-list" id="mountain-list" role="list" aria-label="日本百名山一覧"></div>
+
+        <!-- Subtle Sponsor Strip in Sidebar Footer -->
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="sidebar-ad-strip"
+          id="ad-sidebar-cta"
+          aria-label="PR：HisatorNotebook 公式サイト"
+        >
+          <img
+            src="./assets/hisator-logo.png"
+            alt="HisatorNotebook"
+            class="sidebar-ad-icon"
+            width="32"
+            height="32"
+            loading="lazy"
+          />
+          <div class="sidebar-ad-text">
+            <div class="sidebar-ad-head">
+              <span class="sidebar-ad-label">PR</span>
+              <span class="sidebar-ad-title">HisatorNotebook</span>
+            </div>
+            <div class="sidebar-ad-sub">登山計画マップ・地形図PDF書き込み・山行ノートを1つに</div>
+          </div>
+          <span class="sidebar-ad-arrow" aria-hidden="true">↗</span>
+        </a>
+      </aside>
+
+      <!-- Right Stage: Leaflet Map + Overlays + Slide-Over Detail Sheet -->
+      <div class="map-stage is-darkable-tiles" id="map-stage">
+        <div id="hyakumeizan-map" role="application" aria-label="日本百名山 全100座インタラクティブ地図"></div>
+
+        <!-- Floating Region Quick-Jump Bar -->
+        <div class="map-region-bar" id="map-region-bar" aria-label="地域別クイック移動"></div>
+
+        <!-- Bottom-Left Floating Map Layer & Display Controls -->
+        <div class="map-bottom-dock">
+          <div class="map-control-group" role="group" aria-label="地図レイヤー切替">
+            <button type="button" class="map-ctrl-btn is-active" data-layer="pale" id="layer-pale-btn">淡色地図</button>
+            <button type="button" class="map-ctrl-btn" data-layer="std" id="layer-std-btn">地理院地形図</button>
+            <button type="button" class="map-ctrl-btn" data-layer="relief" id="layer-relief-btn">色別標高図</button>
+            <button type="button" class="map-ctrl-btn" data-layer="photo" id="layer-photo-btn">航空写真</button>
+            <button type="button" class="map-ctrl-btn" data-layer="osm" id="layer-osm-btn">OSM</button>
+          </div>
+
+          <div class="map-control-group" role="group" aria-label="マーカー表示設定">
+            <button type="button" class="map-ctrl-btn" id="toggle-labels-btn" aria-pressed="false">山名ラベル</button>
+            <button type="button" class="map-ctrl-btn" id="toggle-cluster-btn" aria-pressed="false">クラスタ化</button>
+            <button type="button" class="map-ctrl-btn" id="fit-japan-btn">日本全体</button>
+          </div>
+
+          <div class="map-legend" aria-label="標高帯の凡例">
+            <span class="legend-item" style="color: var(--tier-3000)"><span class="legend-tri"></span>3,000m+</span>
+            <span class="legend-item" style="color: var(--tier-2500)"><span class="legend-tri"></span>2,500m+</span>
+            <span class="legend-item" style="color: var(--tier-2000)"><span class="legend-tri"></span>2,000m+</span>
+            <span class="legend-item" style="color: var(--tier-1500)"><span class="legend-tri"></span>1,500m+</span>
+            <span class="legend-item" style="color: var(--tier-low)"><span class="legend-tri"></span>1,500m未満</span>
+            <span class="legend-item" style="color: var(--climbed-gold)">★ 登頂済</span>
+          </div>
+        </div>
+
+        <!-- Slide-Over Detail Sheet -->
+        <article class="detail-sheet" id="detail-sheet" aria-label="山の詳細情報" aria-hidden="true">
+          <div class="detail-header">
+            <div>
+              <div class="detail-kicker">
+                <span class="detail-book-num" id="detail-book-num">#001</span>
+                <span class="detail-region-tag" id="detail-region-tag">北海道</span>
+              </div>
+              <h2 class="detail-title" id="detail-title">利尻岳</h2>
+              <p class="detail-sub" id="detail-sub">りしりだけ · Mt. Rishiri</p>
+            </div>
+            <button type="button" class="detail-close-btn" id="detail-close-btn" aria-label="詳細を閉じる">×</button>
+          </div>
+
+          <div class="detail-body" id="detail-body"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 1: ELEVATION SKYLINE VISUALIZER
+         ====================================================================== -->
+    <section class="section" id="elevation-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">01 · ELEVATION PROFILE OF ALL 100 PEAKS</p>
+            <h2 class="section-title">全100座・標高スカイライン比較</h2>
+            <p class="section-desc">
+              富士山（3,776m）から筑波山（877m）まで、日本百名山すべての標高シルエットを一望できます。気になる棒をクリックすると上の地図がその山頂へジャンプします。
+            </p>
+          </div>
+          <div class="skyline-tabs" role="tablist" aria-label="標高チャートの並び順">
+            <button type="button" class="chip is-active" data-skyline-sort="book" id="skyline-sort-book">著書順 (#1→100)</button>
+            <button type="button" class="chip" data-skyline-sort="elev-desc" id="skyline-sort-elev">標高が高い順</button>
+            <button type="button" class="chip" data-skyline-sort="north" id="skyline-sort-north">北から南へ</button>
+          </div>
+        </div>
+
+        <div class="skyline-card">
+          <div class="skyline-toolbar">
+            <div class="skyline-hover-readout" id="skyline-hover-readout">
+              棒にカーソルを合わせるかクリックすると、山名と標高を表示して地図上でフォーカスします。
+            </div>
+          </div>
+
+          <div class="skyline-stage" id="skyline-stage">
+            <div class="skyline-ref-line" style="bottom: calc(26px + (3000 / 3900) * (100% - 44px));">
+              <span class="skyline-ref-label">3000m</span>
+            </div>
+            <div class="skyline-ref-line" style="bottom: calc(26px + (2000 / 3900) * (100% - 44px));">
+              <span class="skyline-ref-label">2000m</span>
+            </div>
+            <div class="skyline-ref-line" style="bottom: calc(26px + (1000 / 3900) * (100% - 44px));">
+              <span class="skyline-ref-label">1000m</span>
+            </div>
+            <div class="skyline-bars" id="skyline-bars" role="list" aria-label="百名山標高バー一覧"></div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-card-label">最高峰</div>
+              <div class="stat-card-val">3,776 m</div>
+              <div class="stat-card-note">富士山（剣ヶ峰）・山梨／静岡</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">最低峰</div>
+              <div class="stat-card-val">877 m</div>
+              <div class="stat-card-note">筑波山（女体山）・茨城県</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">全100座 平均標高</div>
+              <div class="stat-card-val">2,276 m</div>
+              <div class="stat-card-note">3,000m峰は全13座を収録</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">百名山 最多の県</div>
+              <div class="stat-card-val">長野県 30座</div>
+              <div class="stat-card-note">県境含む（全国31都道府県に分布）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SPONSOR BANNER: HISATORNOTEBOOK (PR · 広告)
+         ====================================================================== -->
+    <aside class="sponsor-section" aria-label="スポンサー広告：HisatorNotebook">
+      <div class="container">
+        <div class="sponsor-banner" id="hisator-sponsor-banner">
+          <div class="sponsor-logo-col">
+            <img
+              class="sponsor-logo"
+              src="./assets/hisator-logo.png"
+              width="68"
+              height="68"
+              alt="HisatorNotebook 公式アイコン"
+              decoding="async"
+              loading="lazy"
+            />
+            <span class="sponsor-pr-badge">PR · 広告</span>
+          </div>
+
+          <div>
+            <p class="sponsor-eyebrow">ALL-IN-ONE AI WORKSPACE · Windows / Android</p>
+            <h2 class="sponsor-title">百名山の登山計画・地形図PDF書き込み・山行記録・装備リストを、1つのワークスペースに整理。</h2>
+            <p class="sponsor-desc">
+              <strong>HisatorNotebook</strong> は、階層マインドマップ・自由ノート・PDF直接ペン書き込み・広告なしの集中YouTube動画視聴・3大AI（ChatGPT / Gemini / Claude）連携・4画面分割を1アプリに統合。山行ルート調査から写真ギャラリー管理、日々の学習・仕事メモまで軽快に整理できます。
+            </p>
+            <ul class="sponsor-points">
+              <li>ルート計画が広がる階層マインドマップ ＆ 2〜4画面分割</li>
+              <li>登山地図PDFへ直接ペン書き込み ＆ Markdown / Office 編集</li>
+              <li>ChatGPT・Gemini・Claude ＆ 3大AI CLI をシームレス連携</li>
+              <li>広告なしの集中動画視聴 ＆ Windows / Android クラウド同期</li>
+            </ul>
+          </div>
+
+          <div class="sponsor-cta-col">
+            <a
+              class="btn btn-primary"
+              id="ad-mid-cta"
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              HisatorNotebook 公式サイトへ ↗
+            </a>
+            <span class="sponsor-platform-note">Windows 10/11 · Android 8.0+ · 30言語対応</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         SECTION 2: MY 100-PEAK CLIMB STAMPBOOK
+         ====================================================================== -->
+    <section class="section section-alt" id="stampbook-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">02 · PERSONAL HYAKUMEIZAN CLIMB LOG</p>
+            <h2 class="section-title">登頂スタンプ帳＆踏破トラッカー</h2>
+            <p class="section-desc">
+              登頂済みの山を記録して、あなただけの百名山踏破マップを作れます（ブラウザ内に自動保存）。スタンプをクリックすると地図でその山を開きます。JSONバックアップの書き出し・復元にも対応しています。
+            </p>
+          </div>
+        </div>
+
+        <div class="stamp-summary-bar">
+          <div class="stamp-overview-card">
+            <div class="stamp-rank-row">
+              <div class="stamp-big-count">
+                <span id="stamp-total-num" style="font-size: inherit; color: inherit;">0</span>
+                <span>/ 100 座踏破</span>
+              </div>
+              <span class="stamp-rank-badge" id="stamp-rank-badge">山麓の旅人</span>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="stamp-progress-fill" style="width: 0%;"></div>
+            </div>
+
+            <div class="stamp-submetrics">
+              <span>達成率 <strong class="mono" id="stamp-pct">0%</strong></span>
+              <span>登頂峰 累計標高 <strong class="mono" id="stamp-elev-sum">0 m</strong></span>
+              <span>3,000m峰 <strong class="mono" id="stamp-3k-count">0 / 13</strong></span>
+            </div>
+
+            <div class="stamp-tools">
+              <button type="button" class="btn btn-secondary btn-sm" id="export-log-btn">記録をJSON保存</button>
+              <label class="btn btn-secondary btn-sm" for="import-log-input" style="cursor: pointer;">
+                JSONから復元
+                <input type="file" id="import-log-input" accept="application/json" hidden />
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" id="clear-log-btn">記録をリセット</button>
+            </div>
+          </div>
+
+          <div class="region-progress-card">
+            <div style="font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 10px;">
+              エリア別 踏破進捗（クリックで地図絞り込み）
+            </div>
+            <div class="region-bars-grid" id="region-bars-grid"></div>
+          </div>
+        </div>
+
+        <div class="stamp-grid" id="stamp-grid" aria-label="日本百名山 100座スタンプ一覧"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: FUKADA KYUYA GUIDE & CURATED MAP PRESETS
+         ====================================================================== -->
+    <section class="section" id="guide-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">03 · FUKADA KYUYA &amp; CURATED PRESETS</p>
+            <h2 class="section-title">深田久弥の選定基準とテーマ別マップ探索</h2>
+            <p class="section-desc">
+              文筆家・登山家の深田久弥が1964年に刊行した随筆集『日本百名山』。単なる標高順ではなく「品格・歴史・個性」の3つの眼差しから選び抜かれた名峰群を、目的別のプリセットですぐに絞り込めます。
+            </p>
+          </div>
+        </div>
+
+        <div class="guide-layout">
+          <figure class="guide-art-frame" style="margin: 0;">
+            <img
+              src="./assets/og-hyakumeizan.jpg"
+              width="1200"
+              height="670"
+              alt="富士山と日本アルプスの等高線・地形イラスト"
+              decoding="async"
+            />
+          </figure>
+
+          <div>
+            <p style="margin: 0; font-size: 14px; color: var(--ink-secondary); line-height: 1.8;">
+              深田久弥は、原則として<strong>標高1,500m以上</strong>かつ<strong>自らが実際に登頂した山</strong>であることを前提に、以下の3基準を満たす100座を選定しました（筑波山 877m・開聞岳 924mなどは歴史と山容の美しさから特例選出）。
+            </p>
+            <div class="criteria-list">
+              <div class="criteria-item">
+                <h3>一、山の品格（山格）</h3>
+                <p>誰が見ても立派だと感嘆する堂々たる山容と風格を備えていること。</p>
+              </div>
+              <div class="criteria-item">
+                <h3>二、山の歴史</h3>
+                <p>古来より人々に仰がれ、信仰や文学・歴史と深く結びついてきたこと。</p>
+              </div>
+              <div class="criteria-item">
+                <h3>三、個性のある山</h3>
+                <p>芸術作品のように、地形・高山植物・伝説など他に代え難い顕著な個性をもつこと。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="presets-grid">
+          <button type="button" class="preset-card" data-preset="beginner" id="preset-beginner-btn">
+            <div>
+              <span class="preset-kicker">PRESET 01 · BEGINNER</span>
+              <h3 class="preset-title">初心者・日帰り百名山</h3>
+              <p class="preset-desc">筑波山・大菩薩嶺・美ヶ原・霧ヶ峰・八幡平・木曽駒ヶ岳など、初めての百名山に最適な名峰を地図表示。</p>
+            </div>
+            <span class="preset-cta">地図で絞り込む →</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="3000m" id="preset-3000m-btn">
+            <div>
+              <span class="preset-kicker">PRESET 02 · 3,000m PEAKS</span>
+              <h3 class="preset-title">憧れの3,000m峰 13座</h3>
+              <p class="preset-desc">富士山・北岳・奥穂高岳・間ノ岳・槍ヶ岳・立山・聖岳まで、雲上の3,000m峰13座だけを一斉表示。</p>
+            </div>
+            <span class="preset-cta">地図で絞り込む →</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="fuji" id="preset-fuji-btn">
+            <div>
+              <span class="preset-kicker">PRESET 03 · INDEPENDENT PEAKS</span>
+              <h3 class="preset-title">独立峰・郷土富士めぐり</h3>
+              <p class="preset-desc">利尻富士・蝦夷富士（羊蹄山）・津軽富士・出羽富士・会津富士・伯耆富士・薩摩富士など秀麗な独立峰。</p>
+            </div>
+            <span class="preset-cta">地図で絞り込む →</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="ropeway" id="preset-ropeway-btn">
+            <div>
+              <span class="preset-kicker">PRESET 04 · ROPEWAY &amp; LIFT</span>
+              <h3 class="preset-title">ロープウェイ・リフト活用</h3>
+              <p class="preset-desc">大雪山（旭岳）・立山・木曽駒ヶ岳・日光白根山・谷川岳・剣山など、索道で一気に雲上へアプローチできる山々。</p>
+            </div>
+            <span class="preset-cta">地図で絞り込む →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: INTERACTIVE HYAKUMEIZAN QUIZ
+         ====================================================================== -->
+    <section class="section section-alt" id="quiz-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">04 · HYAKUMEIZAN KNOWLEDGE QUIZ</p>
+            <h2 class="section-title">日本百名山 10問検定クイズ</h2>
+            <p class="section-desc">
+              標高・最高峰・別名・深田久弥の逸話にまつわる10問クイズ。解説からそのまま地図上の山頂へ移動できます。
+            </p>
+          </div>
+        </div>
+
+        <div class="quiz-card" id="quiz-card"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       SITE FOOTER WITH LIVE VISITOR COUNTER
+       ====================================================================== -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand" aria-label="日本百名山マップ トップへ戻る">
+            <img src="./favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+            <span class="brand-titles">
+              <span class="brand-title">日本百名山マップ</span>
+              <span class="brand-sub">Hyakumeizan Atlas</span>
+            </span>
+          </a>
+          <p class="footer-brand-desc">
+            深田久弥『日本百名山』全100座を国土地理院の地理院タイル上で探索できる無料インタラクティブWebアトラスです。登頂記録はご利用のブラウザに安全に保存されます。
+          </p>
+          <p class="footer-disclaimer">
+            ※ 標高・座標は国土地理院データに基づきますが、登山計画の際は最新の地形図・登山道状況・気象庁の噴火警戒レベル・自治体の入山規制情報を必ずご確認ください。地図タイル出典：国土地理院（地理院タイル）。
+          </p>
+        </div>
+
+        <!-- Live Visitor Counter Card -->
+        <section class="visitor-counter-card" id="visitor-counter-panel" aria-label="来客数カウンター">
+          <div class="vc-header">
+            <h2 class="vc-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              来客数カウンター
+            </h2>
+            <span class="vc-status">
+              <span class="vc-dot" id="vc-status-dot" aria-hidden="true"></span>
+              <span id="vc-status-text">集計中…</span>
+            </span>
+          </div>
+
+          <div class="vc-metrics">
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">累計来客数</span>
+              <span class="vc-metric-val is-accent" id="footer-visitor-total">------</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">本日の来客数 (JST)</span>
+              <span class="vc-metric-val" id="footer-visitor-today">--</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">あなたの訪問</span>
+              <span class="vc-metric-val" id="footer-visitor-personal">1 回目</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Hyakumeizan Atlas. Published on GitHub Pages.</span>
+        <div class="footer-links">
+          <a href="#map-section">地図トップ</a>
+          <a href="#elevation-section">標高チャート</a>
+          <a href="#stampbook-section">登頂スタンプ帳</a>
+          <a href="#guide-section">名山ガイド</a>
+          <a href="#quiz-section">百名山クイズ</a>
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+          <a href="https://github.com/PG-Darksan/hyakumeizan-map" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="./js/data-mountains.js"></script>
+  <script src="./js/visitor-counter.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

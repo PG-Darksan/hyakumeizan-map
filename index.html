@@ -73,6 +73,16 @@
       "isAccessibleForFree": true,
       "inLanguage": "ja",
       "description": "日本百名山の全100座を地図で探し、登頂記録をブラウザに保存できる"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "name": "日本百名山マップ 解説動画",
+      "description": "深田久弥『日本百名山』全100座を国土地理院の4種地図・検索・距離ソート・詳細ガイド・登頂スタンプ帳・クイズで探索する方法を約2分で解説",
+      "thumbnailUrl": "https://hyakumeizan-map.hisator-notebook.com/assets/explainer-poster.jpg",
+      "contentUrl": "https://hyakumeizan-map.hisator-notebook.com/assets/hyakumeizan-explainer.mp4",
+      "duration": "PT1M55S",
+      "inLanguage": "ja"
     }
   ]
   </script>
@@ -97,6 +107,7 @@
         <a href="#stampbook-section">登頂スタンプ帳</a>
         <a href="#guide-section">名山ガイド</a>
         <a href="#quiz-section">百名山クイズ</a>
+        <a href="#video-section">解説動画</a>
       </nav>
 
       <div class="header-utilities">
@@ -182,6 +193,7 @@
         <a href="#stampbook-section">登頂スタンプ帳</a>
         <a href="#guide-section">名山ガイド</a>
         <a href="#quiz-section">百名山クイズ</a>
+        <a href="#video-section">解説動画</a>
         <a href="#visitor-counter-panel">来客数カウンター</a>
       </div>
     </div>
@@ -549,6 +561,69 @@
         <div class="quiz-card" id="quiz-card"></div>
       </div>
     </section>
+
+    <!-- ======================================================================
+         SECTION 5: EXPLAINER MOVIE
+         ====================================================================== -->
+    <section class="section" id="video-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">05 · EXPLAINER MOVIE</p>
+            <h2 class="section-title">日本百名山マップ 解説動画</h2>
+            <p class="section-desc">
+              4種の地理院地図・距離順ソート・詳細ガイド・登頂スタンプ帳・クイズの使い方を約2分で解説（終盤にスポンサー HisatorNotebook の紹介を収録）
+            </p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-frame">
+            <video
+              id="explainer-video"
+              class="explainer-video"
+              controls
+              playsinline
+              preload="metadata"
+              poster="./assets/explainer-poster.jpg"
+            >
+              <source src="./assets/hyakumeizan-explainer.mp4" type="video/mp4" />
+              お使いのブラウザは HTML5 動画の再生に対応していません。
+            </video>
+          </div>
+
+          <div class="video-chapters" id="video-chapters" role="group" aria-label="動画チャプター">
+            <button type="button" class="video-chapter-btn is-active" data-seek="0">
+              <span class="mono">0:00</span> オープニング
+            </button>
+            <button type="button" class="video-chapter-btn" data-seek="8.5">
+              <span class="mono">0:08</span> 地理院4種地図
+            </button>
+            <button type="button" class="video-chapter-btn" data-seek="24.17">
+              <span class="mono">0:24</span> 検索・距離ソート
+            </button>
+            <button type="button" class="video-chapter-btn" data-seek="38.67">
+              <span class="mono">0:38</span> 詳細＆登頂スタンプ
+            </button>
+            <button type="button" class="video-chapter-btn" data-seek="53.53">
+              <span class="mono">0:53</span> 標高チャート＆スタンプ帳
+            </button>
+            <button type="button" class="video-chapter-btn" data-seek="73.87">
+              <span class="mono">1:13</span> クイズ＆ダークモード
+            </button>
+            <button type="button" class="video-chapter-btn is-pr" data-seek="84.6">
+              <span class="mono">1:24</span> HisatorNotebook (PR)
+            </button>
+          </div>
+
+          <div class="video-meta-row">
+            <span class="video-meta-specs">Full HD 1920×1080 · 1:55 · 日本語ナレーション・BGM・字幕付き</span>
+            <a href="./assets/hyakumeizan-explainer.mp4" download="hyakumeizan-explainer.mp4" class="btn btn-secondary btn-sm">MP4をダウンロード</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SPONSOR: HISATORNOTEBOOK (PR · 広告) -->
     <aside class="sponsor-section" aria-label="広告：HisatorNotebook">
       <div class="container">
@@ -634,6 +709,7 @@
           <a href="#stampbook-section">登頂スタンプ帳</a>
           <a href="#guide-section">名山ガイド</a>
           <a href="#quiz-section">百名山クイズ</a>
+          <a href="#video-section">解説動画</a>
           <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
           <a href="https://github.com/PG-Darksan/hyakumeizan-map" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>

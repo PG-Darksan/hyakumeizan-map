@@ -2131,6 +2131,93 @@ button {
 }
 
 /* ==========================================================================
+   Section 5: Explainer Movie Player & Chapter Jump Bar
+   ========================================================================== */
+.video-card {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0d1914;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.explainer-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #0d1914;
+}
+
+.video-chapters {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.video-chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.video-chapter-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.video-chapter-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.video-chapter-btn.is-pr:not(.is-active) {
+  border-color: rgba(196, 93, 39, 0.36);
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+}
+
+.video-meta-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.video-meta-specs {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
    Site Footer & Live Visitor Counter Card
    ========================================================================== */
 .site-footer {
@@ -2390,5 +2477,9 @@ button {
 
   .quiz-card {
     padding: 20px 18px;
+  }
+
+  .video-card {
+    padding: 14px;
   }
 }

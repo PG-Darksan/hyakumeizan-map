@@ -1478,6 +1478,52 @@
     }
   }
 
+  function initExplainerVideo() {
+    const video = document.getElementById("explainer-video");
+    const chapterWrap = document.getElementById("video-chapters");
+    if (!video || !chapterWrap) return;
+
+    const buttons = Array.from(chapterWrap.querySelectorAll("[data-seek]"));
+    if (buttons.length === 0) return;
+
+    const setActiveButton = (activeBtn) => {
+      buttons.forEach((btn) => btn.classList.toggle("is-active", btn === activeBtn));
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetTime = Number(btn.dataset.seek);
+        if (!Number.isFinite(targetTime)) return;
+        const seekAndPlay = () => {
+          video.currentTime = targetTime;
+          setActiveButton(btn);
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {});
+          }
+        };
+        if (video.readyState >= 1) {
+          seekAndPlay();
+        } else {
+          video.addEventListener("loadedmetadata", seekAndPlay, { once: true });
+          video.load();
+        }
+      });
+    });
+
+    video.addEventListener("timeupdate", () => {
+      const now = video.currentTime;
+      let current = buttons[0];
+      for (const btn of buttons) {
+        const ts = Number(btn.dataset.seek);
+        if (Number.isFinite(ts) && now >= ts - 0.15) {
+          current = btn;
+        }
+      }
+      setActiveButton(current);
+    });
+  }
+
   function boot() {
     loadClimbedLog();
     initTheme();
@@ -1486,6 +1532,7 @@
     bindEvents();
     updateAll();
     renderQuiz();
+    initExplainerVideo();
     handleInitialHash();
 
     if (typeof window.initHyakumeizanVisitorCounter === "function") {

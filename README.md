@@ -27,7 +27,9 @@
 6. **リアルタイム来客数カウンター**
    - Abacus（Primary）→ CountAPI（Fallback）→ localStorageキャッシュの3層耐障害構成で累計来客数・本日来客数（JST）・あなたの訪問回数を表示
 7. **HisatorNotebook 広告（PR）**
-   - サイドバー下部とページ中央に `https://hisator-notebook.com/` への案内バナーを設置
+   - ページ下部に `https://hisator-notebook.com/` への案内バナーを設置
+8. **解説動画（チャプタージャンプ対応）**
+   - 全100座マップ・検索・詳細ガイド・スタンプ帳・クイズの使い方と終盤の HisatorNotebook スポンサー紹介（アイコン＋文章構成）を収録した1080p解説動画（`assets/hyakumeizan-explainer.mp4`）をサイト内に埋め込み
 
 ## 出典・ライセンス
 
